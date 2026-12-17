@@ -7,6 +7,8 @@ Read the Room is a student research project at UT Austin. It helps a robot look 
 
 The robot is a BWIbot, a wheeled robot in the university's robotics building. The project is part of the Freshman Research Initiative (FRI).
 
+**[See our final presentation slides (PDF)](docs/ReadTheRoom_slides.pdf)**
+
 ## Examples
 
 | What is happening | What the robot should do |
@@ -74,6 +76,6 @@ To run the project on the robot, see [Robot setup](ROBOT_SETUP.md).
 
 ## Team
 
-Swathi Karthikeyan, Mayank Konduri, Jenna Lee, and Arjun Rao.
+Swathi Karthikeyan, Mayank Konduri, Jenna Lee, Arjun Rao, and Trisha Darure.
 
 This is a copy of the team's repository, [S8leeJ/fri2_f26](https://github.com/S8leeJ/fri2_f26). The team's newest work is on the branches there. The project started from the class template of the [FRI Autonomous Robots](https://github.com/UT-Austin-FRI-Autonomous-Robots) group.
