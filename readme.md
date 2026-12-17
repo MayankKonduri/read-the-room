@@ -29,12 +29,30 @@ The robot is a BWIbot, a wheeled robot in the university's robotics building. Th
 4. **Check.** Fixed rules can stop the robot from speaking. For example, it does not greet anyone again within 30 seconds.
 5. **Speak or stay quiet.** The robot says one short line out loud. If the AI model fails or takes too long, the robot stays quiet.
 
-## What we want to find out
+## What we found
 
-- Can an AI model tell when it is polite to start a conversation, from only a short description of the scene?
-- Can it decide fast enough for a real conversation?
+We asked two questions. Can an AI model tell when it is polite to start a conversation, from only a short description of the scene? And can it decide fast enough?
 
-In a test on the robot on October 12, 2026, it took about 2.4 seconds to start its answer after a person stopped talking (the median of 12 answers).
+**It made better choices than fixed rules.** We filmed seven hallway scenes with our robot, and the same seven with a robot that follows fixed rules about distance and where a person looks. 70 people took part. Each person watched only one of the two robots, and rated it from 1 to 7.
+
+| Average rating | Our robot | Rule-based robot |
+|---|---|---|
+| Did the right thing | **6.1** | 4.3 |
+| Good timing | **6.1** | 4.5 |
+| Felt natural | **5.5** | 4.4 |
+| Interrupted for no reason (lower is better) | **1.4** | 2.9 |
+
+![Chart of average ratings for each scene. Our robot (Jev) scores higher in the four scenes where the two robots made different choices. The rule-based robot (Baseline) scores slightly higher in the three scenes where they made the same choice.](docs/study_ratings.jpg)
+
+In the chart, "Jev" is our robot and "Baseline" is the rule-based robot.
+
+Our robot did best when a glance or a short distance fooled the rules. For example, the rule-based robot greeted a person who was on a phone call. When both robots made the same choice, people liked the rule-based robot slightly more.
+
+**It decides quickly.** Our AI model, called Jev, needs about 131 milliseconds to choose. That is about seven times faster than the large language model we compared it with. On the robot, a reply started about 1.9 seconds after the person stopped talking (the median of 8 replies).
+
+**Limits.** People watched videos and did not meet the robot, and we filmed every scene in the same hallway.
+
+The study used a newer version of the robot than the code in this copy. The newer code is on the [team's branches](https://github.com/S8leeJ/fri2_f26/branches).
 
 ## Try it without a robot
 
