@@ -96,4 +96,4 @@ To run the project on the robot, see [Robot setup](ROBOT_SETUP.md).
 
 Swathi Karthikeyan, Mayank Konduri, Jenna Lee, Arjun Rao, and Trisha Darure.
 
-This is a copy of the team's repository, [S8leeJ/fri2_f26](https://github.com/S8leeJ/fri2_f26). The team's newest work is on the branches there. The project started from the class template of the [FRI Autonomous Robots](https://github.com/UT-Austin-FRI-Autonomous-Robots) group.
+This is a copy of the team's repository, [S8leeJ/fri2_f26](https://github.com/S8leeJ/fri2_f26). The team's newest work is on the branches there.
