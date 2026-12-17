@@ -1,169 +1,79 @@
 # Read the Room
 
-**Read the Room** is a UT Austin FRI research project on socially appropriate conversation initiation for a mobile robot (BWIbot). Instead of greeting everyone nearby, the robot fuses simple audio and vision cues into a structured JSON snapshot of the scene, then uses an LLM to decide whether speaking would be polite right now — remain silent, wait, or greet — before anything is said aloud.
+**A robot that checks if it is a good time to talk to you.**
 
-The research question is whether that structured context is enough for an LLM to match human judgment about *when* to initiate, at latency that still works in real human–robot interaction. This repo also contains the FRI Autonomous Robots AprilTag-follower homework stack used as the navigation substrate.
+A robot that greets everyone can be annoying. You may be in a hurry, busy with work, or talking to a friend.
+Read the Room is a student research project at UT Austin. It helps a robot look at the situation first, and then decide to say hello, answer, wait, or stay quiet.
 
-| Piece | Where |
+The robot is a BWIbot, a wheeled robot in the university's robotics building. The project is part of the Freshman Research Initiative (FRI).
+
+## Examples
+
+| What is happening | What the robot should do |
 |---|---|
-| Decision-layer design | [`docs/llm_decision_layer.md`](docs/llm_decision_layer.md) |
-| Full build plan | [`conversation_initiator/IMPLEMENTATION_PLAN.md`](conversation_initiator/IMPLEMENTATION_PLAN.md) |
-| Laptop MVP (no ROS) | [`conversation_initiator/mvp/`](conversation_initiator/mvp/) · [`MVP_PLAN.md`](conversation_initiator/MVP_PLAN.md) |
+| You stand nearby and look at it | Say hello |
+| You ask it a question | Answer |
+| You are in the middle of a sentence | Wait for you to finish |
+| You walk past without looking at it | Stay quiet |
+| You are talking to another person | Stay quiet |
+| You are focused on your work | Stay quiet |
+| You ignored it twice | Stop trying |
 
-**Try the MVP** (Gemini or Anthropic, hand-written social vignettes):
+## How it works
+
+1. **See and hear.** A camera and microphones measure how far away you are, if you face the robot, how you move, and how loud the room is.
+2. **Describe the scene.** The robot turns this into a short text description. The AI model that decides gets this text, not the camera images.
+3. **Decide.** The AI model scores the scene. For example: do you seem to want contact, and would speaking interrupt you? Then it picks an action.
+4. **Check.** Fixed rules can stop the robot from speaking. For example, it does not greet anyone again within 30 seconds.
+5. **Speak or stay quiet.** The robot says one short line out loud. If the AI model fails or takes too long, the robot stays quiet.
+
+## What we want to find out
+
+- Can an AI model tell when it is polite to start a conversation, from only a short description of the scene?
+- Can it decide fast enough for a real conversation?
+
+In a test on the robot on October 12, 2026, it took about 2.4 seconds to start its answer after a person stopped talking (the median of 12 answers).
+
+## Try it without a robot
+
+This demo gives the AI model 25 written scenes and shows what it decides for each one.
+You need Python 3 and an API key (an access code for the AI service) from Google Gemini or Anthropic.
+
+On Mac or Linux:
 
 ```bash
-cd conversation_initiator/mvp
+git clone https://github.com/MayankKonduri/read-the-room.git
+cd read-the-room/conversation_initiator/mvp
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # add GEMINI_API_KEY and/or ANTHROPIC_API_KEY
-python mvp.py --provider gemini
+cp .env.example .env
 ```
 
----
-
-## FRI homework workspace setup
-
-Use Ctr+Shift+V to paste in terminator.
-
-```
-# you shouldn't need to run this one (packages should already be installed)
-sudo apt update && sudo apt install libgtk-3-dev libapriltag-dev
-```
-```
-pip install --upgrade packaging --user
-```
-```
-echo 'source /opt/ros/humble/setup.bash' >> ~/.bashrc
-echo 'export COLCON_WS=~/bwi_ros2' >> ~/.bashrc 
-mkdir bwi_ros2
-cd bwi_ros2
-mkdir src
-```
-```
-cd ~/bwi_ros2
-git clone https://github.com/UT-Austin-FRI-Autonomous-Robots/serial.git
-```
-```
-cd ~/bwi_ros2/serial/
-rm -rf build
-mkdir build
-cd build
-cmake ..
-make
-```
-```
-cd ~/bwi_ros2/src
-git clone --branch humble https://github.com/microsoft/Azure_Kinect_ROS_Driver.git
-git clone https://github.com/Living-With-Robots-Lab/apriltag_ros.git
-git clone https://github.com/utexas-bwi/bwi_ros2_common.git
-git clone https://github.com/Living-With-Robots-Lab/segbot_description.git
-git clone --recurse-submodules https://github.com/utexas-bwi/urg_node2.git
-git clone https://github.com/Living-With-Robots-Lab/lidar.git
-```
-
-### On a V2
-```
-cd ~/bwi_ros2/src
-git clone https://github.com/utexas-bwi/libsegwayrmp_ros2.git
-mv libsegwayrmp_ros2/ libsegwayrmp
-git clone https://github.com/utexas-bwi/segway_rmp_ros2.git
-```
-
-### Build
-```
-source ~/.bashrc
-cd ~/bwi_ros2
-source /opt/ros/humble/setup.bash
-rosdep update
-rosdep install --from-paths src -y --ignore-src
-colcon build
-source install/setup.bash
-```
-There will be warnings after you build for the first time, but hopefully no errors. Remember to run colcon build in your workspace root everytime you make a change.
-
----
-
-## Run audio and vision on flexo
-
-Use the robot flexo (IP `10.0.0.144`). Sit at its own screen, and log out every other account first.
-
-### 1. Setup, once for each account
+Open the new `.env` file and add your key. Then run one of these:
 
 ```bash
-bash ~/fri2_f26/audio_signals_FRI_II/tools/setup_flexo.sh
+python3 mvp.py --provider gemini
+python3 mvp.py --provider anthropic
 ```
 
-```bash
-bash ~/fri2_f26/hri_vision/scripts/setup_flexo.sh
-```
+There is also a [chat page](conversation_initiator/playground/README.md) that runs on your computer. You can change the scene, type to the robot, and see why it answered or stayed quiet.
 
-Each script runs its checks in order and ends with `✅ Ready`, or stops with `❌ FAILED:` and the reason.
-The installs stay in the account. Run a setup again after a `git pull` that changes a `requirements.txt`, or when a build or an import fails.
+## What is in this repository
 
-### 2. Run everything with one command
+| Folder | What it does |
+|---|---|
+| [`conversation_initiator`](conversation_initiator/README.md) | Decides if the robot should speak, and what it says |
+| [`audio_signals_FRI_II`](audio_signals_FRI_II/README.md) | Listens: room noise, speech, and the words people say |
+| [`hri_vision`](hri_vision/README.md) | Sees: where people are, how they move, and where they face |
+| [`fusion`](fusion) | Puts sound and vision together into one message |
+| [`location`](location/RUN_ON_FLEXO.md) | A guide to find the robot's position in the building |
+| [`docs`](docs/llm_decision_layer.md) | The full design and the reasons for it |
+| `follower_robot`, `nav_goals`, `spatial_transforms`, `spatial_utils` | Earlier class homework, not part of this study |
 
-```bash
-python3 ~/fri2_f26/fusion/fusion_publisher.py
-```
+To run the project on the robot, see [Robot setup](ROBOT_SETUP.md).
 
-It does these steps in order:
+## Team
 
-1. Loads ROS 2 and sets `ROS_LOCALHOST_ONLY=1`.
-2. Starts the audio node (`audio_signals_FRI_II/tools/run_node.sh`). It rebuilds `audio_context`, opens the Kinect microphone, and publishes `/audio_context` once each second.
-3. Starts the Kinect driver (`hri_vision/scripts/run_driver.sh`), and waits for `K4A Started`. The driver publishes the camera images.
-4. Starts the vision pipeline (`hri_vision/scripts/run_pipeline.sh`). It rebuilds `hri_vision` and publishes `/hri/vision/context` several times each second.
-5. Publishes the newest audio and vision messages together on `/social_context`, 10 times each second, with the age of each.
+Swathi Karthikeyan, Mayank Konduri, Jenna Lee, and Arjun Rao.
 
-It prints a ✅ for audio, driver, vision, and publish as each one works, then `Press Ctrl+C to stop.`, and then nothing more.
-If a part does not work, it prints a ❌ and that program's last log lines, then stops what it started.
-A program that already runs is used as it is. Each program writes its output to `fusion/logs/`, and each run clears that folder first.
-`audio.log` also has every `/audio_context` message, one JSON object per line. `pipeline.log` has the vision JSON.
-Ctrl+C stops everything that the script started, with the driver last. Then log out.
-
-To run the parts one at a time instead, run the three scripts from steps 2, 3, and 4 in separate terminals, in that order.
-`audio_signals_FRI_II/RUN_ON_FLEXO.md` and `hri_vision/RUN_ON_FLEXO.md` explain each part and list fixes.
-
-### 3. Check the topics
-
-From any terminal on flexo:
-
-```bash
-ros2 daemon stop ; ros2 topic echo --once /audio_context --field data ; ros2 topic echo --once /hri/vision/context --field data
-```
-
-```bash
-ros2 daemon stop ; ros2 topic echo /social_context --field data
-```
-
-The first command prints one audio message and one vision message. The second shows `/social_context` as it arrives.
-A terminal needs ROS loaded and `ROS_LOCALHOST_ONLY=1`. The setup scripts add both to `~/.bashrc`.
-
-### 4. Simulate the flags (optional)
-
-Until the decision layer sets them, set the audio node's two flags by hand from a third terminal.
-
-Turn transcription on or off:
-
-```bash
-ros2 topic pub -t 1 /engaged std_msgs/Bool "data: true"
-```
-
-```bash
-ros2 topic pub -t 1 /engaged std_msgs/Bool "data: false"
-```
-
-Tell the audio node that the robot talks, or that it stopped:
-
-```bash
-ros2 topic pub -t 1 /robot_speaking std_msgs/Bool "data: true"
-```
-
-```bash
-ros2 topic pub -t 1 /robot_speaking std_msgs/Bool "data: false"
-```
-
-- The audio node keeps the last value that it received. Send `"data: false"` to switch a flag off.
-- `"engaged": true` makes the transcript fill in. `"robot_speaking": true` makes every audio measurement `null`.
-- The audio log shows `engaged = True` or `robot_speaking = True` when a value changes. If it does not change, send the command again.
-- Write `"data: true"` with a space after the colon.
+This is a copy of the team's repository, [S8leeJ/fri2_f26](https://github.com/S8leeJ/fri2_f26). The team's newest work is on the branches there. The project started from the class template of the [FRI Autonomous Robots](https://github.com/UT-Austin-FRI-Autonomous-Robots) group.

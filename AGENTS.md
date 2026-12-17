@@ -36,7 +36,8 @@ Key docs, in reading order:
 3. [`conversation_initiator/IMPLEMENTATION_PLAN.md`](conversation_initiator/IMPLEMENTATION_PLAN.md): the build plan, phases 0 to 6.
 4. [`conversation_initiator/MVP_PLAN.md`](conversation_initiator/MVP_PLAN.md): the laptop MVP and its first results.
 5. [`conversation_initiator/README.md`](conversation_initiator/README.md): what is in the package now, and how to run it.
-6. [`readme.md`](readme.md): the project summary and the BWI workspace setup.
+6. [`readme.md`](readme.md): the project summary for a general reader.
+7. [`ROBOT_SETUP.md`](ROBOT_SETUP.md): the BWI workspace setup and how to run on `flexo`.
 
 `docs/llm_decision_layer.docx` is a Word copy of the `.md` design doc.
 The text of its first sections matches the `.md` file.
@@ -163,7 +164,7 @@ Since October 8, 2026, the default microphone is the Azure Kinect's 7-mic array 
 | `nav_goals` | `send_goal`: sends one Nav2 `NavigateToPose` goal 1 m ahead of `base_link`, in the `map` frame. Forces `use_sim_time`. | Implemented. `examples.txt` has the TurtleBot4 simulator launch line. |
 | `follower_robot` | Follows AprilTag ID 1 (tag25h9). It finds `tag1` in `base_link`, computes a goal `follow_distance` short of the tag, sends it to Nav2, and broadcasts a `go_to` frame. | Homework parts are filled in. |
 
-Build: put the repo in `~/bwi_ros2/src` and run `colcon build` (see `readme.md`).
+Build: put the repo in `~/bwi_ros2/src` and run `colcon build` (see `ROBOT_SETUP.md`).
 No build was run for this doc.
 
 ### 4.4 Work on other branches, not merged
