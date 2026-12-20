@@ -1,4 +1,4 @@
-# Read the Room: Low-Latency Decision-Making via Contextual Perception for Human-Robot Interaction
+# Read the Room: Low-Latency Conversation Initiation for Service Robots Using a Pretrained Decision Model
 
 **A robot that checks if it is a good time to talk to you.**
 
